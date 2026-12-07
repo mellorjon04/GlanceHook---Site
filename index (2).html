@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlanceHook — Ads people actually stop for</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,340;9..144,480;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stone: #ECEAE3;
+    --stone-deep: #E3E0D6;
+    --ink: #1B1D1B;
+    --ink-soft: #4A4D48;
+    --brass: #A6803F;
+    --brass-bright: #C29A54;
+    --forest: #203B34;
+    --forest-deep: #16281F;
+    --paper: #F6F5F0;
+    --radius: 2px;
+  }
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    background: var(--stone);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a{ color: inherit; }
+  .wrap{ max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+  h1,h2,h3{ font-family: 'Fraunces', serif; font-weight: 480; letter-spacing: -0.01em; }
+
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{
+    outline: 2px solid var(--forest);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  header{
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(236,234,227,0.88);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(27,29,27,0.08);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 20px 32px; max-width: 1180px; margin: 0 auto;
+  }
+  .logo{
+    font-family:'Fraunces',serif; font-size: 20px; font-weight:600;
+    display:flex; align-items:center; gap:10px; letter-spacing: -0.01em;
+  }
+  .logo-mark{ width:22px; height:22px; }
+  .nav-links{ display:flex; gap:36px; font-size: 14px; font-weight:500; color: var(--ink-soft); }
+  .nav-links a{ text-decoration:none; transition: color .2s ease; }
+  .nav-links a:hover{ color: var(--ink); }
+  .nav-cta{
+    font-size:14px; font-weight:600; padding: 10px 20px; border-radius: var(--radius);
+    background: var(--ink); color: var(--paper); text-decoration:none;
+    transition: background .2s ease;
+  }
+  .nav-cta:hover{ background: var(--forest-deep); }
+  @media (max-width: 720px){ .nav-links{ display:none; } }
+
+  .hero{ padding: 96px 0 80px; position: relative; overflow: hidden; }
+  .hero .wrap{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items:center; }
+  .eyebrow{
+    font-size: 13px; font-weight:600; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--brass); margin-bottom: 20px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:''; width: 20px; height:1px; background: var(--brass); display:inline-block; }
+  .hero h1{ font-size: clamp(40px, 5.4vw, 68px); line-height: 1.03; color: var(--ink); margin-bottom: 26px; }
+  .hero h1 em{ font-style: italic; color: var(--forest-deep); }
+  .hero p.lede{ font-size: 18px; color: var(--ink-soft); max-width: 46ch; margin-bottom: 36px; }
+  .hero-ctas{ display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .btn-primary{
+    background: var(--ink); color: var(--paper); text-decoration:none;
+    font-weight:600; font-size:15px; padding: 15px 28px; border-radius: var(--radius);
+    display:inline-block; transition: background .2s ease, transform .2s ease;
+  }
+  .btn-primary:hover{ background: var(--forest-deep); transform: translateY(-1px); }
+  .btn-ghost{ font-weight:600; font-size:15px; color: var(--ink); text-decoration:none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+
+  .aperture-stage{ position:relative; aspect-ratio: 1/1; display:flex; align-items:center; justify-content:center; }
+  .aperture{ width: 100%; max-width: 380px; }
+  .blade{
+    transform-origin: 190px 190px; fill: var(--forest-deep);
+    animation: open-blade 1.4s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .blade:nth-child(1){ animation-delay: 0s; }
+  .blade:nth-child(2){ animation-delay: .04s; }
+  .blade:nth-child(3){ animation-delay: .08s; }
+  .blade:nth-child(4){ animation-delay: .12s; }
+  .blade:nth-child(5){ animation-delay: .16s; }
+  .blade:nth-child(6){ animation-delay: .2s; }
+  @keyframes open-blade{ 0%{ transform: rotate(0deg) scale(1); opacity: 1; } 100%{ transform: rotate(38deg) scale(1); opacity: 1; } }
+  .hook-mark{
+    position:absolute; width: 64px; height: 64px; opacity:0;
+    animation: fade-in .8s ease forwards; animation-delay: 1.1s;
+  }
+  .hook-mark path{ stroke: var(--brass-bright); stroke-width: 5; fill:none; stroke-linecap: round; }
+  .aperture-center-text{
+    position:absolute; bottom: -10px; text-align:center; font-family:'Fraunces',serif; font-style:italic;
+    font-size: 15px; color: var(--ink-soft); opacity:0; animation: fade-in .8s ease forwards; animation-delay: 1.3s;
+  }
+  @keyframes fade-in{ to{ opacity: 1; } }
+
+  .proof-strip{ border-top: 1px solid rgba(27,29,27,0.1); border-bottom: 1px solid rgba(27,29,27,0.1); background: var(--stone-deep); }
+  .proof-strip .wrap{ display:flex; justify-content:space-between; flex-wrap:wrap; gap: 24px; padding: 28px 32px; font-size: 13px; color: var(--ink-soft); font-weight:500; letter-spacing: 0.02em; }
+
+  .section{ padding: 96px 0; }
+  .section-head{ max-width: 640px; margin-bottom: 56px; }
+  .section-head .eyebrow{ margin-bottom: 14px; }
+  .section-head h2{ font-size: clamp(30px, 3.4vw, 42px); margin-bottom: 16px; }
+  .section-head p{ color: var(--ink-soft); font-size: 16px; }
+
+  .cards{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(27,29,27,0.12); border: 1px solid rgba(27,29,27,0.12); }
+  .card{ background: var(--paper); padding: 40px 32px; }
+  .card .num{ font-family:'Fraunces',serif; font-style: italic; font-size: 14px; color: var(--brass); margin-bottom: 24px; display:block; }
+  .card h3{ font-size: 21px; margin-bottom: 12px; }
+  .card p{ color: var(--ink-soft); font-size: 15px; }
+  @media (max-width: 860px){ .cards{ grid-template-columns: 1fr; } }
+
+  .process{ background: var(--forest-deep); color: var(--paper); }
+  .process .section-head p{ color: rgba(246,245,240,0.68); }
+  .process .eyebrow{ color: var(--brass-bright); }
+  .process .eyebrow::before{ background: var(--brass-bright); }
+  .steps{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .step{ border-top: 1px solid rgba(246,245,240,0.2); padding-top: 24px; }
+  .step .step-num{ font-family:'Fraunces',serif; font-size: 34px; font-style:italic; color: var(--brass-bright); display:block; margin-bottom: 18px; }
+  .step h3{ font-family:'Inter',sans-serif; font-weight:600; font-size: 16px; margin-bottom: 10px; }
+  .step p{ font-size: 14px; color: rgba(246,245,240,0.66); }
+  @media (max-width: 860px){ .steps{ grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 540px){ .steps{ grid-template-columns: 1fr; } }
+
+  .contact-wrap{ display:grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; }
+  .contact-copy h2{ font-size: clamp(30px,3.4vw,42px); margin-bottom: 18px; }
+  .contact-copy p{ color: var(--ink-soft); font-size: 16px; max-width: 42ch; margin-bottom: 28px; }
+  .contact-detail{ font-size: 14px; color: var(--ink-soft); margin-bottom: 8px; }
+  .contact-detail strong{ color: var(--ink); font-weight:600; }
+
+  form{ background: var(--paper); border: 1px solid rgba(27,29,27,0.12); padding: 36px; border-radius: var(--radius); }
+  .field{ margin-bottom: 20px; }
+  .field label{ display:block; font-size: 13px; font-weight:600; margin-bottom: 8px; color: var(--ink); }
+  .field input, .field textarea, .field select{
+    width:100%; padding: 12px 14px; font-family:'Inter',sans-serif; font-size: 15px;
+    border: 1px solid rgba(27,29,27,0.22); border-radius: var(--radius); background: #fff; color: var(--ink);
+  }
+  .field textarea{ resize: vertical; min-height: 100px; }
+  .field-row{ display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px){ .contact-wrap{ grid-template-columns: 1fr; } .field-row{ grid-template-columns: 1fr; } }
+  .submit-btn{
+    width:100%; background: var(--ink); color: var(--paper); border:none; font-weight:600;
+    font-size: 15px; padding: 15px; border-radius: var(--radius); cursor:pointer; transition: background .2s ease;
+  }
+  .submit-btn:hover{ background: var(--forest-deep); }
+  .form-note{ font-size: 12px; color: var(--ink-soft); margin-top: 12px; text-align:center; }
+  .form-success{ display:none; text-align:center; padding: 40px 0; }
+  .form-success.show{ display:block; }
+  .form-success h3{ font-size: 20px; margin-bottom: 8px; }
+  .form-success p{ color: var(--ink-soft); font-size: 14px; }
+
+  footer{ border-top: 1px solid rgba(27,29,27,0.12); padding: 32px 0; }
+  footer .wrap{ display:flex; justify-content:space-between; flex-wrap:wrap; gap: 16px; font-size: 13px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10.5" stroke="#1B1D1B" stroke-width="1.4"/>
+        <path d="M9 7 C9 11, 9 13, 12 13 C15 13, 15 11.5, 15 10" stroke="#A6803F" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      </svg>
+      GlanceHook
+    </div>
+    <div class="nav-links">
+      <a href="#work">Work</a>
+      <a href="#process">Process</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a class="nav-cta" href="#contact">Get in touch</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">AI-native ad studio</div>
+      <h1>Most ads get skipped.<br>Yours gets the <em>glance</em>.</h1>
+      <p class="lede">GlanceHook pairs sharp, AI-generated hooks and angles with fast, high-quality visual production — so every ad earns the first three seconds before it earns anything else.</p>
+      <div class="hero-ctas">
+        <a class="btn-primary" href="#contact">Start a project</a>
+        <a class="btn-ghost" href="#work">See how it works</a>
+      </div>
+    </div>
+    <div class="aperture-stage">
+      <svg class="aperture" viewBox="0 0 380 380">
+        <g>
+          <path class="blade" d="M190 190 L190 20 A170 170 0 0 1 337 105 Z"/>
+          <path class="blade" d="M190 190 L337 105 A170 170 0 0 1 337 275 Z"/>
+          <path class="blade" d="M190 190 L337 275 A170 170 0 0 1 190 360 Z"/>
+          <path class="blade" d="M190 190 L190 360 A170 170 0 0 1 43 275 Z"/>
+          <path class="blade" d="M190 190 L43 275 A170 170 0 0 1 43 105 Z"/>
+          <path class="blade" d="M190 190 L43 105 A170 170 0 0 1 190 20 Z"/>
+        </g>
+      </svg>
+      <svg class="hook-mark" viewBox="0 0 64 64" style="top: 44%; left: 44%;">
+        <path d="M22 14 C22 30, 22 38, 34 38 C46 38, 46 30, 46 24"/>
+      </svg>
+      <div class="aperture-center-text">the hook earns<br>the glance</div>
+    </div>
+  </div>
+</section>
+
+<div class="proof-strip">
+  <div class="wrap">
+    <span>Direct-response hooks</span>
+    <span>Static &amp; video creative</span>
+    <span>E-commerce · services · coaching</span>
+    <span>Turnaround in days, not weeks</span>
+  </div>
+</div>
+
+<section class="section" id="work">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">What we make</div>
+      <h2>Three ways in, one goal</h2>
+      <p>Every engagement starts with the same question: what makes someone stop scrolling? Everything downstream is built to answer it.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <span class="num">01</span>
+        <h3>Hooks &amp; angles</h3>
+        <p>A stack of scroll-stopping openers and creative angles for your offer, tested against how your specific audience actually talks and thinks.</p>
+      </div>
+      <div class="card">
+        <span class="num">02</span>
+        <h3>Visual &amp; video production</h3>
+        <p>Your strongest hooks turned into finished static ads and short-form video — built for the platform they'll run on, not repurposed from somewhere else.</p>
+      </div>
+      <div class="card">
+        <span class="num">03</span>
+        <h3>Full campaign packages</h3>
+        <p>A ready-to-launch set of ad variations for a single offer, so you can test angles against each other instead of guessing which one works.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section process" id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">How it runs</div>
+      <h2>From brief to launch-ready</h2>
+      <p>A short, ordered pipeline — no open-ended revisions, no waiting weeks for a first draft.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="step-num">01</span><h3>Brief</h3><p>You tell us the offer, the audience, and what's already worked or flopped.</p></div>
+      <div class="step"><span class="step-num">02</span><h3>Hook</h3><p>We return a set of hooks and angles for you to react to — no guessing which direction you meant.</p></div>
+      <div class="step"><span class="step-num">03</span><h3>Production</h3><p>Winning angles get built out into finished static and video creative.</p></div>
+      <div class="step"><span class="step-num">04</span><h3>Delivery</h3><p>Platform-ready files land in your inbox, sized and captioned for where they'll run.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="wrap contact-wrap">
+    <div class="contact-copy">
+      <div class="eyebrow">Get in touch</div>
+      <h2>Tell us about the offer</h2>
+      <p>Share what you're advertising and who it's for. We'll follow up with next steps and a rough turnaround time.</p>
+      <div class="contact-detail"><strong>Email</strong><br>contact@glancehook.com</div>
+      <div class="contact-detail"><strong>Response time</strong><br>Within one business day</div>
+    </div>
+    <div>
+      <form id="contactForm">
+        <input type="hidden" name="access_key" value="d76c2327-9d3f-4b92-b5c3-7627fe1725d4">
+        <input type="hidden" name="subject" value="New enquiry from glancehook.com">
+        <input type="hidden" name="from_name" value="GlanceHook website">
+        <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+        <div class="field-row">
+          <div class="field"><label for="name">Name</label><input type="text" id="name" name="name" required></div>
+          <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required></div>
+        </div>
+        <div class="field"><label for="company">Business / brand</label><input type="text" id="company" name="business"></div>
+        <div class="field">
+          <label for="budget">Monthly ad budget</label>
+          <select id="budget" name="monthly_ad_budget">
+            <option>Under $2k/mo</option>
+            <option>$2k–$10k/mo</option>
+            <option>$10k–$50k/mo</option>
+            <option>$50k+/mo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="message">What are you advertising?</label>
+          <textarea id="message" name="message" required placeholder="Tell us about the offer, audience, and any ads that have worked before."></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Send message</button>
+        <p class="form-note">We reply personally — no automated sales sequence.</p>
+      </form>
+      <div class="form-success" id="formSuccess">
+        <h3>Message sent</h3>
+        <p>Thanks for reaching out — we'll follow up within one business day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 GlanceHook</span>
+    <span>Hooks, angles, and ads built to be seen.</span>
+  </div>
+</footer>
+
+<script>
+  const form = document.getElementById('contactForm');
+  const btn = form.querySelector('.submit-btn');
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(form)
+      });
+      const data = await res.json();
+      if (data.success) {
+        form.style.display = 'none';
+        document.getElementById('formSuccess').classList.add('show');
+      } else {
+        throw new Error(data.message || 'Failed');
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Send message';
+      alert('Sorry, something went wrong. Please email contact@glancehook.com directly.');
+    }
+  });
+</script>
+
+</body>
+</html>
